@@ -198,7 +198,7 @@ def _jadx_class(state, cls: str, cfg) -> str:
     - directory always cleaned up in a finally block
     """
     _guard_apk_path(state.path)
-    outdir = Path(tempfile.mkdtemp(prefix="pare-static-"))
+    outdir = Path(tempfile.mkdtemp(prefix="pare-apk-"))
     try:
         # jadx 1.5.0 does not support '--' end-of-options; APK path is
         # pre-validated above so positional placement is safe.

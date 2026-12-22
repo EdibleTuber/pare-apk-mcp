@@ -23,11 +23,11 @@ class Config:
 def load_config() -> Config:
     return Config(
         jadx_path=os.environ.get("JADX_PATH", "jadx"),
-        jadx_timeout_s=int(os.environ.get("PARE_STATIC_JADX_TIMEOUT", 120)),
-        jadx_stdout_cap=int(os.environ.get("PARE_STATIC_JADX_STDOUT_CAP", 4_000_000)),
-        max_apk_bytes=int(os.environ.get("PARE_STATIC_MAX_APK_BYTES", 500 * 1024 * 1024)),
-        max_zip_entries=int(os.environ.get("PARE_STATIC_MAX_ZIP_ENTRIES", 100_000)),
+        jadx_timeout_s=int(os.environ.get("PARE_APK_JADX_TIMEOUT", 120)),
+        jadx_stdout_cap=int(os.environ.get("PARE_APK_JADX_STDOUT_CAP", 4_000_000)),
+        max_apk_bytes=int(os.environ.get("PARE_APK_MAX_APK_BYTES", 500 * 1024 * 1024)),
+        max_zip_entries=int(os.environ.get("PARE_APK_MAX_ZIP_ENTRIES", 100_000)),
         max_decompressed_bytes=int(
-            os.environ.get("PARE_STATIC_MAX_DECOMPRESSED_BYTES", 2 * 1024 * 1024 * 1024)
+            os.environ.get("PARE_APK_MAX_DECOMPRESSED_BYTES", 2 * 1024 * 1024 * 1024)
         ),
     )

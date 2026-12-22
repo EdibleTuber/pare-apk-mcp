@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from pare_static_mcp.apk import decompile as dc
+from pare_apk_mcp.apk import decompile as dc
 
 
 # jadx-style source: verify() CALLS encrypt(str); encrypt() is the real definition.

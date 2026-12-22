@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json
 import pytest
-from pare_static_mcp import tools
+from pare_apk_mcp import tools
 from tests.fixtures.locate import (
     test_apk, requires_apk, TEST_METHOD, TEST_DUAL_NAME, TEST_DUAL_CLASS,
 )
@@ -10,7 +10,7 @@ from tests.fixtures.locate import (
 @requires_apk
 @pytest.mark.asyncio
 async def test_find_symbol_def():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_METHOD))
     assert out.get("error") is not True
     defs = [r for r in out["rows"] if r["kind"] == "def"]
@@ -20,7 +20,7 @@ async def test_find_symbol_def():
 @requires_apk
 @pytest.mark.asyncio
 async def test_find_symbol_default_kind_is_def():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_METHOD))
     assert all(r["kind"] == "def" for r in out["rows"])
 
@@ -28,7 +28,7 @@ async def test_find_symbol_default_kind_is_def():
 @requires_apk
 @pytest.mark.asyncio
 async def test_find_symbol_caller_kind():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_METHOD, kind="caller"))
     assert out.get("error") is not True
     assert len(out["rows"]) > 0
@@ -38,7 +38,7 @@ async def test_find_symbol_caller_kind():
 @requires_apk
 @pytest.mark.asyncio
 async def test_find_symbol_rows_have_required_fields():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_METHOD, kind="both"))
     assert out.get("error") is not True
     for row in out["rows"]:
@@ -54,8 +54,8 @@ async def test_find_symbol_surfaces_same_named_class():
     # The bug: a name that is an Activity CLASS resolves only to the same-named
     # onClick launcher METHOD, hiding the class that holds the real logic.
     # find_symbol must now return a kind='class' row for the activity so the
-    # model can pivot to it (static_list_methods) instead of the launcher.
-    await tools.load_apk(str(test_apk()))
+    # model can pivot to it (apk_list_methods) instead of the launcher.
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_DUAL_NAME))
     assert out.get("error") is not True
     class_rows = [r for r in out["rows"] if r["kind"] == "class"]
@@ -71,7 +71,7 @@ async def test_find_symbol_surfaces_same_named_class():
 async def test_find_symbol_class_row_feeds_list_methods():
     # A kind='class' row's 'class' must be a usable class name: feeding it to
     # list_methods reaches decryptString (the challenge's real target).
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_DUAL_NAME))
     class_rows = [r for r in out["rows"] if r["kind"] == "class"]
     assert class_rows, out
@@ -83,7 +83,7 @@ async def test_find_symbol_class_row_feeds_list_methods():
 @requires_apk
 @pytest.mark.asyncio
 async def test_find_symbol_kind_class_returns_only_classes():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_DUAL_NAME, kind="class"))
     assert out.get("error") is not True
     assert out["rows"], out
@@ -94,7 +94,7 @@ async def test_find_symbol_kind_class_returns_only_classes():
 @pytest.mark.asyncio
 async def test_find_symbol_cls_scoped_search_omits_class_rows():
     # A cls-scoped search is already inside a class; it must not inject class rows.
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.find_symbol(TEST_METHOD, cls=TEST_DUAL_CLASS))
     assert out.get("error") is not True
     assert all(r["kind"] != "class" for r in out["rows"]), out

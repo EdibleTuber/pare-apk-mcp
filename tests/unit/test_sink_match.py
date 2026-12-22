@@ -1,7 +1,7 @@
 # tests/unit/test_sink_match.py
 from __future__ import annotations
 import pytest
-from pare_static_mcp.apk import sink_match as sm
+from pare_apk_mcp.apk import sink_match as sm
 
 
 @pytest.mark.parametrize("sig,expected", [

@@ -1,5 +1,5 @@
 import pytest
-from pare_static_mcp.contract import WorkerContractAdapter
+from pare_apk_mcp.contract import WorkerContractAdapter
 
 def test_assert_conformance_passes():
     conformance = pytest.importorskip("agent_core.workers.conformance")

@@ -1,4 +1,4 @@
-# src/pare_static_mcp/apk/sink_match.py
+# src/pare_apk_mcp/apk/sink_match.py
 """Pure sink-signature parsing/matching. NO androguard import (kept module-top clean).
 
 Accepts sink signatures as PAL's catalog emits them (dotted-Java) or in smali form,

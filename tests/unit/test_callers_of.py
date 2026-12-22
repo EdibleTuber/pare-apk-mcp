@@ -1,14 +1,14 @@
 from __future__ import annotations
 import json
 import pytest
-from pare_static_mcp import tools
+from pare_apk_mcp import tools
 from tests.fixtures.locate import test_apk, requires_apk, TEST_METHOD
 
 
 @requires_apk
 @pytest.mark.asyncio
 async def test_callers_of_multi_hop_reaches_frontier():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     # encryptString is called only from OMTG_DATAST_001_KeyStore$1.onClick (a
     # framework-dispatched callback with no static caller => frontier).
     out = json.loads(await tools.callers_of(TEST_METHOD, depth=5))
@@ -25,6 +25,6 @@ async def test_callers_of_multi_hop_reaches_frontier():
 @requires_apk
 @pytest.mark.asyncio
 async def test_callers_of_unknown_method_errors_honestly():
-    await tools.load_apk(str(test_apk()))
+    await tools.load(str(test_apk()))
     out = json.loads(await tools.callers_of("thisMethodDoesNotExist_xyz"))
     assert out.get("error") is True

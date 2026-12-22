@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pare-static-mcp"
+name = "pare-apk-mcp"
 version = "0.1.0"
 description = "Static-analysis MCP worker for PARE (Android APK)"
 requires-python = ">=3.12"
@@ -17,7 +17,7 @@ dependencies = [
 dev = ["pytest", "pytest-asyncio"]
 
 [project.scripts]
-pare-static-mcp = "pare_static_mcp.server:main"
+pare-apk-mcp = "pare_apk_mcp.server:main"
 
 [tool.hatch.metadata]
 # Required for the pare-worker-kit git dependency above. Without it,
@@ -27,7 +27,7 @@ pare-static-mcp = "pare_static_mcp.server:main"
 allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pare_static_mcp"]
+packages = ["src/pare_apk_mcp"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

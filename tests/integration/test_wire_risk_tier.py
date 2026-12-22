@@ -2,8 +2,8 @@ import asyncio
 
 from pare_worker_kit import PRODUCES_META_KEY, RISK_TIER_META_KEY
 
-from pare_static_mcp.contract import TOOL_SPECS
-from pare_static_mcp.server import build_server
+from pare_apk_mcp.contract import TOOL_SPECS
+from pare_apk_mcp.server import build_server
 
 
 def _wire_tools():
