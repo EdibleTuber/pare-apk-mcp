@@ -1,4 +1,4 @@
-# pare-static-mcp
+# pare-apk-mcp
 
 Static-analysis MCP worker for PARE (Android APK). Provides seven read-only tools that let an agent derive hook targets, string constants, and class structure from an APK without running it. All tools are risk tier `low`.
 
