@@ -30,7 +30,7 @@ def _in(**props) -> dict[str, Any]:
 
 
 TOOL_SPECS: list[ToolSpec] = [
-    ToolSpec("load_apk", "low",
+    ToolSpec("load", "low",
              "STATIC (reads the APK file; no device/attach). Load an APK from a "
              "host path and make it the current target (replaces any previously "
              "loaded APK). Returns package, sdk versions, class/dex counts, "
@@ -41,12 +41,12 @@ TOOL_SPECS: list[ToolSpec] = [
     ToolSpec("find_symbol", "low",
              "STATIC. Resolve a Java NAME - a METHOD or a CLASS - via "
              "cross-references, NOT string literals (for a string constant use "
-             "static_extract_strings; for an API/text pattern use "
-             "static_grep_smali). Returns rows of {class, method, signature, "
+             "apk_extract_dex_strings; for an API/text pattern use "
+             "apk_grep_smali). Returns rows of {class, method, signature, "
              "kind}: kind='def' is a method implementation (feed its "
-             "class+method+signature to static_decompile_method); kind='caller' "
+             "class+method+signature to apk_decompile_method); kind='caller' "
              "is who invokes it; kind='class' means the NAME is a class (e.g. an "
-             "Activity) - pass its 'class' to static_list_methods, because an "
+             "Activity) - pass its 'class' to apk_list_methods, because an "
              "Activity's real logic lives in its own methods, NOT in the "
              "same-named onClick launcher method that merely startActivity()s it. "
              "kind defaults to 'def' and also returns class matches; kind='class' "
@@ -64,12 +64,12 @@ TOOL_SPECS: list[ToolSpec] = [
     ToolSpec("list_methods", "low",
              "STATIC. List the methods of ONE class - pass its name (dotted or "
              "smali). To discover a class or method BY NAME first, use "
-             "static_find_symbol (its kind='class' rows give you the class name to "
+             "apk_find_symbol (its kind='class' rows give you the class name to "
              "pass here). Returns rows of {method, descriptor, flags, xref_count}; "
              "use this to choose a hook/decompile target without decompiling the "
              "whole class.",
              _in(cls={"type": "string"})),
-    ToolSpec("extract_strings", "low",
+    ToolSpec("extract_dex_strings", "low",
              "STATIC. Extract string/constant literals from the DEX string pool "
              "(NOT resources.arsc/assets). Returns rows of {value, class, method, "
              "kind, source}; source='dex'. Pass 'filter' (substring) on a real APK "

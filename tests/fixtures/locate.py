@@ -17,16 +17,16 @@ TEST_DUAL_NAME = "OMTG_DATAST_011_Memory"
 TEST_DUAL_CLASS = "sg.vp.owasp_mobile.OMTG_Android.OMTG_DATAST_011_Memory"
 
 def apk_path() -> Path:
-    return Path(os.environ.get("PARE_STATIC_TEST_APK", _DEFAULT))
+    return Path(os.environ.get("PARE_APK_TEST_APK", _DEFAULT))
 
 def test_apk() -> Path:
     p = apk_path()
     if not p.is_file():
-        pytest.skip(f"test APK not present at {p} (set PARE_STATIC_TEST_APK)")
+        pytest.skip(f"test APK not present at {p} (set PARE_APK_TEST_APK)")
     return p
 test_apk.__test__ = False
 
 requires_apk = pytest.mark.skipif(
     not apk_path().is_file(),
-    reason="OMTG test APK not present (set PARE_STATIC_TEST_APK)",
+    reason="OMTG test APK not present (set PARE_APK_TEST_APK)",
 )

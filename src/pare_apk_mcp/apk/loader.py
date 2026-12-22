@@ -1,7 +1,7 @@
 from __future__ import annotations
 import os
 import zipfile
-from pare_static_mcp.apk.state import APKState
+from pare_apk_mcp.apk.state import APKState
 
 _DYNAMIC_MARKERS = ("DexClassLoader", "PathClassLoader", "loadLibrary")
 

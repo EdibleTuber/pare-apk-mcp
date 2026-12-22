@@ -3,17 +3,17 @@ import asyncio
 import json
 import re
 from typing import Any
-from pare_static_mcp.config import load_config
-from pare_static_mcp.apk import classes as classes_mod
-from pare_static_mcp.apk import decompile as decompile_mod
-from pare_static_mcp.apk import graph as graph_mod
-from pare_static_mcp.apk import loader as loader_mod
-from pare_static_mcp.apk import manifest as manifest_mod
-from pare_static_mcp.apk import smali as smali_mod
-from pare_static_mcp.apk import state as state_mod
-from pare_static_mcp.apk import strings as strings_mod
-from pare_static_mcp.apk import symbols as symbols_mod
-from pare_static_mcp.apk import sink_match as sink_match_mod
+from pare_apk_mcp.config import load_config
+from pare_apk_mcp.apk import classes as classes_mod
+from pare_apk_mcp.apk import decompile as decompile_mod
+from pare_apk_mcp.apk import graph as graph_mod
+from pare_apk_mcp.apk import loader as loader_mod
+from pare_apk_mcp.apk import manifest as manifest_mod
+from pare_apk_mcp.apk import smali as smali_mod
+from pare_apk_mcp.apk import state as state_mod
+from pare_apk_mcp.apk import strings as strings_mod
+from pare_apk_mcp.apk import symbols as symbols_mod
+from pare_apk_mcp.apk import sink_match as sink_match_mod
 
 CFG = load_config()
 
@@ -41,11 +41,11 @@ def _err(summary: str, exc: Exception | None = None) -> str:
 
 def _require_current() -> state_mod.APKState:
     if state_mod.CURRENT is None:
-        raise LookupError("no APK loaded - call load_apk first")
+        raise LookupError("no APK loaded - call apk_load first")
     return state_mod.CURRENT
 
 
-async def load_apk(path: str) -> str:
+async def load(path: str) -> str:
     try:
         st = await asyncio.to_thread(loader_mod.load, path, CFG)
         state_mod.set_current(st)
@@ -55,7 +55,7 @@ async def load_apk(path: str) -> str:
                    class_count=st.class_count, dex_count=st.dex_count,
                    native_libs=st.native_libs, dynamic_load=st.dynamic_load)
     except Exception as e:
-        return _err("load_apk failed", e)
+        return _err("load failed", e)
 
 
 async def read_manifest() -> str:
@@ -67,20 +67,20 @@ async def read_manifest() -> str:
         return _err("read_manifest failed", e)
 
 
-def _extract_strings_blocking(state: state_mod.APKState, filt: str) -> list[dict]:
+def _extract_dex_strings_blocking(state: state_mod.APKState, filt: str) -> list[dict]:
     """Run xref build + string extraction on the calling thread (for asyncio.to_thread)."""
     loader_mod.ensure_xref(state)
     return strings_mod.extract(state.analysis, filt)
 
 
-async def extract_strings(filter: str = "") -> str:
+async def extract_dex_strings(filter: str = "") -> str:
     try:
         st = _require_current()
-        rows = await asyncio.to_thread(_extract_strings_blocking, st, filter)
+        rows = await asyncio.to_thread(_extract_dex_strings_blocking, st, filter)
         hint = "" if filter else " (pass filter= to narrow)"
         return _ok(f"{len(rows)} strings{hint}", rows=rows)
     except Exception as e:
-        return _err("extract_strings failed", e)
+        return _err("extract_dex_strings failed", e)
 
 
 def _list_methods_blocking(state: state_mod.APKState, cls: str) -> list[dict]:
@@ -112,7 +112,7 @@ async def find_symbol(symbol: str, kind: str = "def", cls: str = "") -> str:
         n_other = len(rows) - n_class
         # Surface class matches explicitly so a name that is a class (not just a
         # same-named launcher method) is visible even when it yields 0 method rows.
-        extra = f" (+{n_class} class - pass its class to static_list_methods)" if n_class else ""
+        extra = f" (+{n_class} class - pass its class to apk_list_methods)" if n_class else ""
         return _ok(f"{n_other} {kind} rows for {symbol}{extra}", rows=rows)
     except Exception as e:
         return _err("find_symbol failed", e)

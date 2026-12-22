@@ -1,6 +1,6 @@
 # tests/unit/test_graph_engine.py
 from __future__ import annotations
-from pare_static_mcp.apk import graph
+from pare_apk_mcp.apk import graph
 
 
 def _nf(adj):

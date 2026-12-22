@@ -1,9 +1,12 @@
+import json
+import re
+
 from pare_worker_kit import VALID_PRODUCES
 
-from pare_static_mcp.contract import TOOL_SPECS, WorkerContractAdapter
+from pare_apk_mcp.contract import TOOL_SPECS, WorkerContractAdapter
 
-EXPECTED = {"load_apk", "find_symbol", "grep_smali", "list_methods",
-            "extract_strings", "decompile_method", "read_manifest",
+EXPECTED = {"load", "find_symbol", "grep_smali", "list_methods",
+            "extract_dex_strings", "decompile_method", "read_manifest",
             "callers_of", "paths_between", "reachable_sinks"}
 
 def test_all_tools_named():
@@ -14,7 +17,7 @@ def test_adapter_lists_all():
 
 
 def test_reachability_tools_registered_low():
-    from pare_static_mcp.contract import TOOL_SPECS
+    from pare_apk_mcp.contract import TOOL_SPECS
     names = {s.name: s for s in TOOL_SPECS}
     for n in ("callers_of", "paths_between", "reachable_sinks"):
         assert n in names, f"{n} missing from TOOL_SPECS"
@@ -22,7 +25,7 @@ def test_reachability_tools_registered_low():
 
 
 def test_server_wires_reachability_handlers():
-    from pare_static_mcp import tools
+    from pare_apk_mcp import tools
     for n in ("callers_of", "paths_between", "reachable_sinks"):
         assert callable(getattr(tools, n))
 
@@ -41,3 +44,28 @@ def test_every_tool_declares_a_produces_value_the_daemon_understands():
         assert spec.produces in VALID_PRODUCES, (
             f"{spec.name} declares produces={spec.produces!r}, "
             f"which is not one of {VALID_PRODUCES}")
+
+
+def test_descriptions_use_current_tool_names():
+    names = {f"apk_{s.name}" for s in TOOL_SPECS}
+    for s in TOOL_SPECS:
+        assert "static_" not in s.description, s.name
+        assert set(re.findall(r"\bapk_[a-z_]+", s.description)) <= names, s.name
+
+
+async def test_no_apk_error_names_the_load_tool(monkeypatch):
+    from pare_apk_mcp import tools
+    from pare_apk_mcp.apk import state
+    monkeypatch.setattr(state, "CURRENT", None)
+    out = json.loads(await tools.read_manifest())
+    assert out["error"] is True
+    assert "apk_load" in json.dumps(out)
+
+
+def test_old_settings_are_ignored(monkeypatch):
+    from pare_apk_mcp.config import load_config
+    monkeypatch.setenv("PARE_STATIC_JADX_TIMEOUT", "7")
+    monkeypatch.delenv("PARE_APK_JADX_TIMEOUT", raising=False)
+    assert load_config().jadx_timeout_s == 120
+    monkeypatch.setenv("PARE_APK_JADX_TIMEOUT", "9")
+    assert load_config().jadx_timeout_s == 9

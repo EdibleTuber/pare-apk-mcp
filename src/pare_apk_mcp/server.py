@@ -4,16 +4,16 @@ from mcp.server.fastmcp import FastMCP
 
 from pare_worker_kit import (PRODUCES_META_KEY, RISK_TIER_META_KEY,
                             run_worker)
-from pare_static_mcp.contract import TOOL_SPECS
+from pare_apk_mcp.contract import TOOL_SPECS
 
 try:
-    from pare_static_mcp import tools as tools_mod
+    from pare_apk_mcp import tools as tools_mod
 except Exception:            # tools not yet implemented
     tools_mod = None
 
 
 def build_server() -> FastMCP:
-    server = FastMCP("pare-static-mcp")
+    server = FastMCP("pare-apk-mcp")
     for spec in TOOL_SPECS:
         handler = getattr(tools_mod, spec.name, None) if tools_mod else None
         if handler is None:

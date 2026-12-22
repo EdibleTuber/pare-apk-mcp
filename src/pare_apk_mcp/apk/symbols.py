@@ -28,7 +28,7 @@ def _class_rows(analysis, symbol: str) -> list[dict]:
     class — an Activity, say — would otherwise return just the same-named
     onClick launcher method and hide the class that holds the real logic
     (e.g. decryptString). Surface matching classes so the model can pivot to
-    ``static_list_methods`` on the class instead of decompiling the launcher.
+    ``apk_list_methods`` on the class instead of decompiling the launcher.
 
     Matches either the simple name (last path segment == symbol) or the full
     dotted name (com.pkg.Name). External/framework classes are skipped.

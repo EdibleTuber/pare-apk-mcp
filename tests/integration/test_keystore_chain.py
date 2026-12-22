@@ -3,9 +3,9 @@
 Proves §9's success criterion: the KeyStore hook target (encryptString) is
 derivable from static analysis alone, without any runtime observation.
 
-Chain: load_apk → find_symbol("encryptString") → take the def row →
+Chain: load → find_symbol("encryptString") → take the def row →
 decompile_method(smali, deterministic, no jadx) → assert method name in source;
-extract_strings("Dummy") → assert alias found.
+extract_dex_strings("Dummy") → assert alias found.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from pare_static_mcp import tools
+from pare_apk_mcp import tools
 from tests.fixtures.locate import TEST_METHOD, TEST_STRING, requires_apk, test_apk
 
 
@@ -22,8 +22,8 @@ from tests.fixtures.locate import TEST_METHOD, TEST_STRING, requires_apk, test_a
 async def test_derive_target_chain():
     """Full KeyStore derivation chain passes with the MSTG-Android-Java APK."""
     # Step 1: load the APK
-    load_out = json.loads(await tools.load_apk(str(test_apk())))
-    assert load_out.get("error") is not True, f"load_apk failed: {load_out}"
+    load_out = json.loads(await tools.load(str(test_apk())))
+    assert load_out.get("error") is not True, f"load failed: {load_out}"
 
     # Step 2: find the encryptString symbol (default kind=def)
     sym = json.loads(await tools.find_symbol(TEST_METHOD))
@@ -45,8 +45,8 @@ async def test_derive_target_chain():
     )
 
     # Step 5: extract strings to confirm the KeyStore alias is present
-    strings = json.loads(await tools.extract_strings(TEST_STRING))
-    assert strings.get("error") is not True, f"extract_strings failed: {strings}"
+    strings = json.loads(await tools.extract_dex_strings(TEST_STRING))
+    assert strings.get("error") is not True, f"extract_dex_strings failed: {strings}"
     assert any(TEST_STRING in r["value"] for r in strings["rows"]), (
         f"'{TEST_STRING}' not found in extracted strings: {strings['rows'][:5]}"
     )
