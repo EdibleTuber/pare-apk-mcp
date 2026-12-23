@@ -96,3 +96,7 @@ workers:
 ```
 
 Replace the `command` path with wherever `pare-apk-mcp` is installed (typically inside the PARE venv after `pip install -e /path/to/pare-apk-mcp`). The tools will be available to the model as `apk_load`, `apk_find_symbol`, etc.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
