@@ -1,6 +1,6 @@
 # pare-apk-mcp
 
-Static-analysis MCP worker for PARE (Android APK). Provides ten read-only tools that let an agent derive hook targets, string constants, and class structure from an APK without running it. All tools are risk tier `low`.
+Static-analysis MCP worker for PARE (Android APK). Provides read-only tools that let an agent derive hook targets, string constants, and class structure from an APK without running it. All tools are risk tier `low`.
 
 ## Tools
 
@@ -21,10 +21,11 @@ Tools surface to the model as `apk_*` when mounted into PARE.
 
 ## Role in the RE loop
 
-These tools serve the **front** of PARE's reverse-engineering loop ([Orient → Enumerate → Hypothesize → Verify → Re-orient](https://github.com/EdibleTuber/PARE#how-pare-works-the-re-loop)) — static analysis forms the hypothesis that dynamic analysis ([`pare-frida-mcp`](https://github.com/EdibleTuber/pare-frida-mcp)) later *confirms*, rather than re-discovers:
+These tools serve the **front** of PARE's reverse-engineering loop ([Orient → Enumerate → Hypothesize → Verify → Re-orient](https://github.com/EdibleTuber/PARE#the-re-loop)) — static analysis forms the hypothesis that dynamic analysis ([`pare-frida-mcp`](https://github.com/EdibleTuber/pare-frida-mcp)) later *confirms*, rather than re-discovers:
 
 - **Orient** — `read_manifest` (entry points, components, security flags) and `extract_dex_strings` (symptoms, hints) locate the region of code to investigate.
 - **Enumerate** — `grep_smali` and `find_symbol` build the *candidate set*: the sites / API family that could produce the symptom, before committing to one. (A search that matches several near-duplicate classes is where PARE pauses to have the operator disambiguate.)
+  `callers_of`, `paths_between` and `reachable_sinks` narrow that set by what can actually reach the code in question.
 - **Hypothesize** — `list_methods` and `decompile_method` pin the exact target and the value you expect to observe at runtime.
 
 Results larger than the inline budget come back as capture refs (PARE's capture layer); the agent reads them with `read_capture`. PARE is the hub that drives these tools and carries the loop — see [PARE](https://github.com/EdibleTuber/PARE).
@@ -84,18 +85,19 @@ The integration test `tests/integration/test_keystore_chain.py::test_derive_targ
 
 ## Mounting into PARE
 
-Add an `apk:` entry under `workers:` in PARE's `workers.yaml`:
+PARE's `workers.yaml` already declares this worker as `apk:`. The `command` path is relative to the PARE folder:
 
 ```yaml
 workers:
   apk:
-    command: /path/to/venv/bin/pare-apk-mcp
+    command: .venv/bin/pare-apk-mcp
     transport: stdio
     risk_default: low
+    autoload: true
     capability_tags: [static, apk, android]
 ```
 
-Replace the `command` path with wherever `pare-apk-mcp` is installed (typically inside the PARE venv after `pip install -e /path/to/pare-apk-mcp`). The tools will be available to the model as `apk_load`, `apk_find_symbol`, etc.
+So it only needs installing into PARE's venv: `.venv/bin/pip install -e /path/to/pare-apk-mcp`. The tools will be available to the model as `apk_load`, `apk_find_symbol`, etc.
 
 ## License
 
